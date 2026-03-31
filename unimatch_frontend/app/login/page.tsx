@@ -15,14 +15,37 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const res = await login(nickname, Number(birthYear));
-      console.log("login response:", res);
+      const year = Number(birthYear);
+
+      if (!nickname.trim()) {
+        alert("닉네임을 입력하세요.");
+        return;
+      }
+
+      if (!year || Number.isNaN(year)) {
+        alert("출생연도를 숫자로 입력하세요.");
+        return;
+      }
+
+      const res = await login(nickname.trim(), year);
+
+      console.log("로그인 성공 응답:", res);
+      console.log("저장된 토큰:", localStorage.getItem("accessToken"));
 
       alert("로그인 성공");
       router.push("/cards");
-    } catch (e) {
-      console.error(e);
-      alert("로그인 실패");
+    } catch (e: any) {
+      console.error("로그인 에러 전체:", e);
+      console.error("응답 status:", e?.response?.status);
+      console.error("응답 data:", e?.response?.data);
+      console.error("message:", e?.message);
+
+      alert(
+        e?.response?.data?.error ||
+          e?.response?.data?.message ||
+          e?.message ||
+          "unknown"
+      );
     } finally {
       setLoading(false);
     }

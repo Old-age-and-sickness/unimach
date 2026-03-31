@@ -7,12 +7,13 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token =
-      localStorage.getItem("accessToken") || localStorage.getItem("token");
-
+    const token = localStorage.getItem("accessToken");
     const url = config.url || "";
 
-    if (!url.includes("/auth/login") && token) {
+    const isAuthRequest =
+      url.includes("/auth/login") || url.includes("/auth/signup");
+
+    if (!isAuthRequest && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
   }
@@ -23,7 +24,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (error) => {
-    console.error("API ERROR:", error?.response?.data || error);
+    console.error("API ERROR FULL:", error);
+    console.error("API ERROR RESPONSE:", error?.response);
+    console.error("API ERROR DATA:", error?.response?.data);
     return Promise.reject(error);
   }
 );
